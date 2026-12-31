@@ -127,14 +127,13 @@ TEXT_FIXES = [
 ]
 
 # Corrections to what the Word file says, made on the finished HTML. The MWS-ART
-# deadline is April 1; the Word file still says February 1. April 1 falls after
-# the March 15 reply date, so that paragraph keeps only the 30-day reply. Once
-# the Word file is corrected, the build says so and these can go.
+# deadline is April 1; the Word file still says February 1. The paragraph after it,
+# which promised a reply by a set date, is left out for the MWS-ART. Once the
+# Word file has both changes, the build says so and these can go.
 CORRECTIONS = [
     (re.compile(r"(<p>The ICS Registrar must receive (?:(?!</p>).)*?<strong>)February 1(</strong>(?:(?!</p>).)*?received after )February 1"
-                r"((?:(?!</p>).)*?ICS MWS-ART program\.</p>\s*)<p>If the Registrar receives (?:(?!</p>).)*?</p>", re.S),
-     r"\1April 1\2April 1\3<p>The Registrar will inform you of your admission status no later than 30 days"
-     r" after having received the package and fee.</p>"),
+                r"((?:(?!</p>).)*?ICS MWS-ART program\.</p>)\s*<p>If the Registrar receives (?:(?!</p>).)*?</p>", re.S),
+     r"\1April 1\2April 1\3"),
     (re.compile(r'(<li class="hb-date hb-date--app"><span class="hb-date__when">)February 1(</span><span class="hb-date__what">)'
                 r"Application deadline: MA, MWS-ART &amp; PhD(</span>(?:(?!</li>).)*</li>)", re.S),
      r"\1February 1\2Application deadline: MA &amp; PhD\3\1April 1\2Application deadline: MWS-ART\3"),
