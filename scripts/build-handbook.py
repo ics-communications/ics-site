@@ -126,6 +126,30 @@ TEXT_FIXES = [
     (re.compile(r"reduce or forgive fines\.To dispute"), "reduce or forgive fines. To dispute"),
 ]
 
+# Corrections to what the Word file says, made on the finished HTML. The MWS-ART
+# deadline is April 1; the Word file still says February 1. April 1 falls after
+# the March 15 reply date, so that paragraph keeps only the 30-day reply. Once
+# the Word file is corrected, the build says so and these can go.
+CORRECTIONS = [
+    (re.compile(r"(<p>The ICS Registrar must receive (?:(?!</p>).)*?<strong>)February 1(</strong>(?:(?!</p>).)*?received after )February 1"
+                r"((?:(?!</p>).)*?ICS MWS-ART program\.</p>\s*)<p>If the Registrar receives (?:(?!</p>).)*?</p>", re.S),
+     r"\1April 1\2April 1\3<p>The Registrar will inform you of your admission status no later than 30 days"
+     r" after having received the package and fee.</p>"),
+    (re.compile(r'(<li class="hb-date hb-date--app"><span class="hb-date__when">)February 1(</span><span class="hb-date__what">)'
+                r"Application deadline: MA, MWS-ART &amp; PhD(</span>(?:(?!</li>).)*</li>)", re.S),
+     r"\1February 1\2Application deadline: MA &amp; PhD\3\1April 1\2Application deadline: MWS-ART\3"),
+]
+
+
+def correct(html, quiet=False):
+    # A shorter guide edition may leave the corrected topics out: quiet then.
+    for n, (pattern, repl) in enumerate(CORRECTIONS, 1):
+        html, hits = pattern.subn(repl, html)
+        if hits != 1 and not quiet:
+            print(f"correction {n} matched {hits} times, expected 1: check the MWS-ART deadline", file=sys.stderr)
+    return html
+
+
 # Links into the Word file's own bookmarks, mapped by link text to our ids.
 LINK_BY_TEXT = [
     (re.compile(r"how do we learn", re.I), "ch-5"),
@@ -1908,7 +1932,7 @@ def build(docx, guide=False, track=None):
     move_footnotes(soup, chapters)
 
     if guide:
-        return guide_block(soup, chapters, track), chapters
+        return correct(guide_block(soup, chapters, track), quiet=bool(track)), chapters
 
     out = soup.new_tag("div")
     out.append(bar(soup))
@@ -1924,7 +1948,7 @@ def build(docx, guide=False, track=None):
     out.append(layout)
     html = "".join(str(c) for c in out.contents)
     html = html.replace("</section>", "</section>\n").replace("<section", "\n<section")
-    return html, chapters
+    return correct(html), chapters
 
 
 def write_page(html, target=None):
